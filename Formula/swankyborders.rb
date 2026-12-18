@@ -1,9 +1,9 @@
 class Swankyborders < Formula
   desc "Highlight focused macOS windows and hide borders during Mission Control"
   homepage "https://github.com/gormanity/SwankyBorders"
-  url "https://github.com/gormanity/SwankyBorders/archive/edf6b1b4a4043a8cdb700580c8ac453e3459d16c.tar.gz"
-  version "1.9.0.1"
-  sha256 "fa6366110e52140e1e4a5af3801c0d5bc7cbe06aa4afc753d87b9992c8a7dff4"
+  url "https://github.com/gormanity/SwankyBorders/archive/75cea9a140604df3f1f4f8e299d7ff89f915277b.tar.gz"
+  version "1.9.0.2"
+  sha256 "31284dbe92518bac46a4a26ef2446a2037c6f143bb233e805901f1e4094163b3"
   license "GPL-3.0-only"
   head "https://github.com/gormanity/SwankyBorders.git", branch: "patched"
 
