@@ -2,6 +2,34 @@
 
 Homebrew packages for Gormanity apps and tools.
 
+## SwankyBorders
+
+[SwankyBorders](https://github.com/gormanity/SwankyBorders) highlights the
+focused window on macOS Sonoma and later. It uses the same `borders` command
+and `~/.config/borders/bordersrc` as JankyBorders.
+
+For a fresh install, run:
+
+```sh
+brew install gormanity/tap/swankyborders
+brew services start swankyborders
+```
+
+If switching from JankyBorders, first stop it using your existing launcher
+and run `brew unlink borders`. Use only one launcher. If your login configuration
+already runs `borders`, keep that launcher and omit `brew services start`.
+Both apps share the same control channel.
+
+To return to an existing JankyBorders installation, stop SwankyBorders,
+run `brew unlink swankyborders` and `brew link borders`, then restart your
+original launcher.
+
+The stable formula pins a tested commit from the `patched` branch. Run
+`brew upgrade gormanity/tap/swankyborders` when a new formula version is
+published. To update the pin, change the commit URL and SHA-256 together
+and increment the final version component for each new build of the same
+upstream version.
+
 ## YTM Menu Bar
 
 Menu bar playback controls for YouTube Music through

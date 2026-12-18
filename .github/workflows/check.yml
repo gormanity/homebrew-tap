@@ -27,6 +27,14 @@ jobs:
           mkdir -p "$tap_parent"
           ln -s "$GITHUB_WORKSPACE" "$tap_parent/homebrew-tap"
           brew trust gormanity/tap
+      - name: Check formula style and metadata
+        run: |
+          brew style Formula
+          brew audit --strict gormanity/tap/swankyborders
+      - name: Build and test SwankyBorders
+        run: |
+          brew install --build-from-source gormanity/tap/swankyborders
+          brew test gormanity/tap/swankyborders
       - name: Check cask style
         run: brew style Casks
       - name: Audit all casks and their published artifacts
