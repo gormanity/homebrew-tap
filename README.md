@@ -1,6 +1,6 @@
 # Gormanity Homebrew Tap
 
-Homebrew packages for Gormanity apps and tools.
+Homebrew packages for Gormanity apps and selected third-party tools.
 
 ## SwankyBorders
 
@@ -29,6 +29,25 @@ The stable formula pins a tested commit from the `patched` branch. Run
 published. To update the pin, change the commit URL and SHA-256 together
 and increment the final version component for each new build of the same
 upstream version.
+
+## KokoroVoice
+
+[KokoroVoice](https://github.com/vicnaum/kokoro-tts-macos) adds local
+text-to-speech voices on Apple silicon Macs running macOS Sequoia or later.
+
+```sh
+brew install --cask gormanity/tap/kokorovoice
+open -a KokoroVoice
+```
+
+Open the app once to register the voices. Choose a voice under Accessibility
+in System Settings. If you use a Kokoro voice as the system default, select
+another voice before uninstalling.
+
+```sh
+brew upgrade --cask gormanity/tap/kokorovoice
+brew uninstall --cask gormanity/tap/kokorovoice
+```
 
 ## YTM Menu Bar
 
