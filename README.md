@@ -40,14 +40,36 @@ brew install --cask gormanity/tap/kokorovoice
 open -a KokoroVoice
 ```
 
-Open the app once to register the voices. Choose a voice under Accessibility
-in System Settings. If you use a Kokoro voice as the system default, select
+Open the app once to register the voices. In System Settings → Accessibility
+→ Read & Speak → System Voice, look under English (United States) → Vicnaum
+for Kokoro Heart and Kokoro Michael. If you use a Kokoro voice as the system default, select
 another voice before uninstalling.
 
 ```sh
 brew upgrade --cask gormanity/tap/kokorovoice
 brew uninstall --cask gormanity/tap/kokorovoice
 ```
+
+### Optional KokoroVoice icon
+
+The upstream app ships with a generic icon. To use this tap’s heart and
+waveform artwork, quit KokoroVoice and run:
+
+```sh
+brew kokorovoice-icon apply
+open -a KokoroVoice
+```
+
+The command adds Finder metadata to the installed app. It leaves the original
+DMG and the app's Contents directory alone. On macOS 27.3 with KokoroVoice
+1.3.0, Gatekeeper accepted the customized copy, but strict code-signature
+verification failed until the icon was removed. Skip this step if you require
+strict verification.
+
+Run `brew kokorovoice-icon remove` to restore the original icon. Reopen the app
+to refresh the Dock. An upgrade can replace the app, so reapply the icon if
+needed. Both commands accept the path to KokoroVoice.app as a final argument
+for custom install locations. They leave unrelated custom icons alone.
 
 ## YTM Menu Bar
 

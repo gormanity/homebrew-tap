@@ -1,0 +1,55 @@
+#!/bin/bash
+# Apply or remove the optional KokoroVoice Finder icon.
+set -euo pipefail
+
+usage() { echo "Usage: brew kokorovoice-icon {apply|remove} [path/to/KokoroVoice.app]"; }
+fail() { echo "$*" >&2; exit 1; }
+case "${1:-}" in
+  apply|remove) ;;
+  -h|--help) usage; exit 0 ;;
+  *) usage >&2; exit 2 ;;
+esac
+[[ $# -le 2 ]] || { usage >&2; exit 2; }
+
+app=${2:-/Applications/KokoroVoice.app}
+app=$(cd "$app" && pwd -P) || fail "Cannot find KokoroVoice.app."
+bundle=$(/usr/bin/plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")
+[[ "$bundle" == com.vicnaum.kokorovoice ]] || fail "Expected KokoroVoice.app."
+asset="$(cd "$(dirname "$0")/../assets" && pwd -P)/KokoroVoice.icns"
+file="$app/"$'Icon\r'
+marker=com.gormanity.kokorovoice.icon-sha256
+
+digest() { /usr/bin/shasum -a 256 < "$file/..namedfork/rsrc" | cut -d' ' -f1; }
+if [[ -e "$file" || -L "$file" ]]; then
+  [[ -f "$file" && ! -L "$file" ]] || fail "Unexpected icon file."
+  saved=$(/usr/bin/xattr -p "$marker" "$file" 2>/dev/null || true)
+  [[ -n "$saved" && "$saved" == "$(digest)" ]] || fail "Leaving an existing custom icon untouched."
+elif [[ "$1" == remove ]]; then
+  echo "No custom icon to remove."
+  exit 0
+fi
+
+set_icon() {
+  /usr/bin/osascript -l JavaScript - "$app" "$1" <<'JXA'
+ObjC.import('AppKit')
+function run([path, asset]) {
+  const icon = asset ? $.NSImage.alloc.initWithContentsOfFile(asset) : $()
+  if (asset && !icon.isValid) throw Error('Cannot load icon')
+  if (!$.NSWorkspace.sharedWorkspace.setIconForFileOptions(icon, path, 0))
+    throw Error('macOS could not update the icon')
+}
+JXA
+}
+
+if [[ "$1" == apply ]]; then
+  echo "A Finder icon adds metadata that fails strict codesign checks until removed."
+  set_icon "$asset"
+  hash=$(digest) && [[ -n "$hash" ]] && /usr/bin/xattr -w "$marker" "$hash" "$file" || {
+    set_icon ""
+    fail "Could not mark the custom icon. Reverted to the default."
+  }
+else
+  set_icon ""
+  [[ ! -e "$file" ]] || fail "macOS left the custom icon file in place."
+fi
+echo "Icon updated. Quit and reopen KokoroVoice to refresh its Dock icon."

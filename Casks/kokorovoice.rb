@@ -20,7 +20,7 @@ cask "kokorovoice" do
   uninstall quit: "com.vicnaum.kokorovoice"
 
   caveats <<~EOS
-    Open KokoroVoice once to register its voices, then choose a Kokoro
-    voice in System Settings under Accessibility.
+    Open KokoroVoice once, then look for the Vicnaum submenu under
+    English (United States) in the Accessibility system voice picker.
   EOS
 end
