@@ -2,6 +2,20 @@
 
 Homebrew packages for Gormanity apps and selected third-party tools.
 
+## softwareupdate-cli
+
+[softwareupdate-cli](https://github.com/gormanity/macos-softwareupdate-cli)
+wraps Apple Software Update with terminal progress, timed recording and
+offline replay on Apple silicon Macs.
+
+```sh
+brew install gormanity/tap/softwareupdate-cli
+softwareupdate-cli --status
+```
+
+The status command reports the running macOS build and cached updates.
+Use `softwareupdate-cli --help` for download, install and replay options.
+
 ## SwankyBorders
 
 [SwankyBorders](https://github.com/gormanity/SwankyBorders) highlights the
