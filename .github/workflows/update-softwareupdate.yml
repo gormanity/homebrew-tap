@@ -1,0 +1,77 @@
+name: Update softwareupdate-cli
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-softwareupdate-cli
+
+jobs:
+  prepare:
+    if: github.repository == 'gormanity/homebrew-tap' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.update.outputs.version }}
+      formula: ${{ steps.update.outputs.formula }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/update_softwareupdate.py --check
+      - name: Install Packslip verifier
+        if: steps.check.outputs.available == 'true'
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/jdx/packslip/releases/download/v1.13.0/packslip-v1.13.0-linux-x64 -o packslip
+          echo "ea326562f448e1994b4cf2a4698872ded00df2d0824d61eeaa0fcaf1a33b7e86  packslip" | sha256sum -c -
+          chmod +x packslip
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - id: update
+        if: steps.check.outputs.available == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/update_softwareupdate.py
+
+  test:
+    needs: prepare
+    if: needs.prepare.outputs.version != ''
+    runs-on: macos-15
+    steps:
+      - name: Validate and install the candidate on Apple silicon
+        env:
+          FORMULA: ${{ needs.prepare.outputs.formula }}
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_ANALYTICS: "1"
+        run: |
+          tap="$(brew --repository)/Library/Taps/gormanity/homebrew-tap"
+          git init -q "$tap"
+          mkdir -p "$tap/Formula"
+          printf '%s' "$FORMULA" | base64 -D > "$tap/Formula/softwareupdate-cli.rb"
+          brew trust gormanity/tap
+          brew style "$tap/Formula/softwareupdate-cli.rb"
+          brew install gormanity/tap/softwareupdate-cli
+          brew test gormanity/tap/softwareupdate-cli
+
+  publish:
+    needs: [prepare, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Commit only the tested formula if it has not changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORMULA: ${{ needs.prepare.outputs.formula }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          file="repos/$GITHUB_REPOSITORY/contents/Formula/softwareupdate-cli.rb"
+          sha=$(gh api "$file?ref=$GITHUB_SHA" --jq .sha)
+          gh api --method PUT "$file" -f branch=main -f sha="$sha" -f content="$FORMULA" \
+            -f message="chore(formula): update softwareupdate-cli to v$VERSION" --jq .commit.html_url

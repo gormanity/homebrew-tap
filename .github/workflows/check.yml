@@ -27,6 +27,8 @@ jobs:
           mkdir -p "$tap_parent"
           ln -s "$GITHUB_WORKSPACE" "$tap_parent/homebrew-tap"
           brew trust gormanity/tap
+      - name: Test softwareupdate-cli release validation
+        run: python3 scripts/test_update_softwareupdate.py
       - name: Check formula style and metadata
         run: |
           brew style Formula

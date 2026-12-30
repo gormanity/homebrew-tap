@@ -16,6 +16,24 @@ softwareupdate-cli --status
 The status command reports the running macOS build and cached updates.
 Use `softwareupdate-cli --help` for download, install and replay options.
 
+### Release updates
+
+The **Update softwareupdate-cli** workflow checks the latest stable GitHub
+release hourly at minute 17 UTC. To check immediately, run it from the
+Actions tab on `main`. An unchanged or older version skips testing and publication.
+
+For a newer version, the workflow verifies the signed Packslip manifest against
+the upstream repository and tagged release workflow. It updates only the URL
+and SHA-256 in the tap's formula and runs Homebrew style, install and replay
+tests on Apple silicon. A separate job commits that tested formula to `main`
+with the tap's temporary GitHub token. No cross-repository secret is required.
+
+If verification fails or the formula changes during testing, the next run
+rechecks the release. Review any signing identity change before updating
+`scripts/update_softwareupdate.py`. GitHub can disable scheduled workflows
+after 60 days of repository inactivity. Re-enable the workflow in Actions
+if needed.
+
 ## SwankyBorders
 
 [SwankyBorders](https://github.com/gormanity/SwankyBorders) highlights the
