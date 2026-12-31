@@ -3,6 +3,7 @@ class Ytme < Formula
   homepage "https://github.com/gormanity/ytm-enhancer"
   version "0.1.1"
   license "MIT"
+  revision 1
 
   livecheck do
     url :homepage
@@ -32,13 +33,18 @@ class Ytme < Formula
   end
 
   def install
+    # Stage a stable link in the installer's existing rollback transaction.
+    inreplace "install.sh" do |s|
+      s.gsub! 'install -m 0755 "$PACKAGE_DIR/ytme-native-host"', "ln -s '#{opt_libexec}/ytme-native-host'"
+      s.gsub! "Run ytme setup again after upgrading.", "Homebrew upgrades the browser host automatically."
+    end
     libexec.install "ytme", "ytme-native-host", "install.sh", "uninstall.sh", "VERSION", "RUNTIME", "LICENSE"
     bin.install_symlink libexec/"ytme"
   end
 
   def caveats
     <<~EOS
-      Run ytme setup after installation and each upgrade to register the browser host.
+      Run ytme setup once to register the browser host.
       Enable Connected Apps and YTM Enhancer CLI in the YTM Enhancer extension.
     EOS
   end
@@ -48,7 +54,11 @@ class Ytme < Formula
     ENV["YTME_INSTALL_ROOT"] = testpath/"host"
     ENV["XDG_CONFIG_HOME"] = testpath/"config"
     system bin/"ytme", "setup"
-    assert_path_exists testpath/"host/bin/ytme-native-host"
+    host = testpath/"host/bin/ytme-native-host"
+    assert_equal opt_libexec/"ytme-native-host", host.readlink
+    assert_predicate host, :executable?
+    system bin/"ytme", "setup"
+    assert_equal opt_libexec/"ytme-native-host", host.readlink
     system "bash", testpath/"host/uninstall.sh"
     refute_path_exists testpath/"host"
   end
