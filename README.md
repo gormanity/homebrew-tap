@@ -76,11 +76,12 @@ To return to an existing JankyBorders installation, stop SwankyBorders,
 run `brew unlink swankyborders` and `brew link borders`, then restart your
 original launcher.
 
-The stable formula pins a tested commit from the `patched` branch. Run
-`brew upgrade gormanity/tap/swankyborders` when a new formula version is
-published. To update the pin, change the commit URL and SHA-256 together
-and increment the final version component for each new build of the same
-upstream version.
+The **Update swankyborders** workflow checks hourly at minute 47 UTC.
+The current source pin stays in place until the first signed release. The
+workflow verifies both macOS archives against the Packslip manifest signed
+by the SwankyBorders release job, tests the candidate on Apple silicon, and
+commits only the tested formula. Use `brew upgrade gormanity/tap/swankyborders`
+to upgrade. The `--HEAD` option still builds from the `patched` branch.
 
 ## KokoroVoice
 

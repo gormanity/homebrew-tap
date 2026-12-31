@@ -39,7 +39,9 @@ jobs:
         run: |
           brew style Formula
           brew audit --strict gormanity/tap/swankyborders
-      - name: Build and test SwankyBorders
+      - name: Test SwankyBorders release validation
+        run: python3 scripts/test_update_swankyborders.py
+      - name: Install and test SwankyBorders
         run: |
           brew install --build-from-source gormanity/tap/swankyborders
           brew test gormanity/tap/swankyborders
