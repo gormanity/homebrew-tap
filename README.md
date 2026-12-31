@@ -2,6 +2,26 @@
 
 Homebrew packages for Gormanity apps and selected third-party tools.
 
+## ytme
+
+Control YouTube Music from a macOS or Linux terminal with the
+[YTM Enhancer extension](https://gormanity.github.io/ytm-enhancer/#install).
+
+```sh
+brew install gormanity/tap/ytme
+ytme setup
+```
+
+Enable Connected Apps and YTM Enhancer CLI in the extension. Run
+`ytme doctor` to check the connection. The browser host follows Homebrew's
+stable path after setup. If you used an earlier formula, run `ytme setup`
+once after upgrading. A running browser picks up the new host on reconnect.
+
+The **Update ytme** workflow checks for stable `cli-vX.Y.Z` releases hourly at
+minute 37 UTC or on manual dispatch. It verifies all four archives against the
+Packslip signature from the CLI release workflow, then tests the formula on
+Apple silicon before committing the version and checksums to main.
+
 ## softwareupdate-cli
 
 [softwareupdate-cli](https://github.com/gormanity/macos-softwareupdate-cli)
